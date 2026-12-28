@@ -398,6 +398,14 @@ return async url=>{const{pooler_output:p}=await vm(await proc(await T.RawImage.r
 const best=new Map();emb.forEach((e,k)=>{const sim=e.reduce((t,x,n)=>t+x*v[n],0),id=pairs[k][1];if(!(best.get(id)>=sim))best.set(id,sim)});
 const z=[...best].map(([label,sim])=>[label,Math.exp(117*sim)]),tot=z.reduce((a,b)=>a+b[1],0);
 return z.map(([label,x])=>({label,score:x/tot})).sort((a,b)=>b.score-a.score)}}
+let pending;
+async function ask(file){const b=await createImageBitmap(file),k=Math.min(1,360/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);
+pending={file,img:c.toDataURL('image/jpeg',.8)};
+app.innerHTML=`<h1>O que tem no prato?</h1><img class="ph" src="${pending.img}" alt="Foto da refeição"><label>Escreva os alimentos (opcional)<textarea id="hint" rows="3" placeholder="arroz branco com carne"></textarea></label><button data-act="hinted">Continuar</button><button class="sec" data-act="skip">Deixar a IA identificar</button>`;scrollTo(0,0)}
+function hinted(text){if(!text.trim())return photo(pending.file);
+const{items,miss}=parse(text);const t=norm(text),more=new Set();
+for(const i of items){if(t.includes(norm(i.n)))continue;const w=norm(i.n).split(' ')[0];DB.forEach((f,k)=>{if(f.n!==i.n&&norm(f.n).split(' ')[0]===w)more.add(k)})}
+draft={img:pending.img,items,desc:text,t:Date.now(),more:[...more].slice(0,8),note:miss.length?`Não encontrei: ${miss.join(', ')}. Use a busca.`:'Confira os alimentos e as quantidades antes de salvar.'};go('edit')}
 async function photo(file){const bmp=await createImageBitmap(file);
 const crop=(x,y,w,h,max)=>{const s=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=w*s;c.height=h*s;c.getContext('2d').drawImage(bmp,x,y,w,h,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8)};
 const W=bmp.width,H=bmp.height;draft={img:crop(0,0,W,H,360),items:[],t:Date.now()};
@@ -417,7 +425,7 @@ go('edit')}
 
 document.addEventListener('change',async e=>{const t=e.target;
 if(t.id==='imp'&&t.files[0]){try{const d=JSON.parse(await t.files[0].text());if(!d.user||!Array.isArray(d.meals))throw 0;user=d.user;meals=d.meals;custom=d.custom||[];save('cai_user',user);save('cai_meals',meals);save('cai_custom',custom);custom.forEach(addCustom);go('home')}catch{alert('Arquivo inválido.')}return}
-if(t.matches('[data-photo]')&&t.files[0])photo(t.files[0]);
+if(t.matches('[data-photo]')&&t.files[0])ask(t.files[0]);
 if(t.matches('[data-brand]')&&t.files[0]){draft.desc=$('#desc').value;$('#st2').textContent='Lendo a embalagem…';let b=null;try{b=brand(await ocr(t.files[0]))}catch(e){console.error(e)}
 if(!b){$('#st2').textContent='Não reconheci a marca. Use a busca.';return}useBrand(b);return go('edit')}
 if(t.matches('[data-label]')&&t.files[0]){if(!draft||!$('#desc'))draft={items:[],t:Date.now()};label(t.files[0])}
@@ -434,6 +442,8 @@ if(d.open){draft=structuredClone(meals.find(m=>m.id==d.open));if(!/^data:image\/
 if(d.act==='export'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({user,meals,custom})],{type:'application/json'}));a.download='calorie-ai-backup.json';a.click()}
 if(d.act==='report'){const txt=meals.filter(m=>m.ai).map((m,k)=>`Foto ${k+1} (${m.sec}s)\nApp disse: ${m.ai.join(', ')||'nada'}\nCorreto (salvo): ${m.items.map(i=>i.n).join(', ')}`).join('\n\n');
 if(!txt)return alert('Salve pelo menos uma refeição feita por foto.');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download='teste-calorie-ai.txt';a.click()}
+if(d.act==='hinted')return hinted($('#hint').value);
+if(d.act==='skip')return photo(pending.file);
 if(d.act==='parse'){const{items,miss}=parse($('#tx').value);draft={items,desc:$('#tx').value,t:Date.now()};if(miss.length)alert('Não encontrei: '+miss.join(', ')+'. Adicione manualmente.');go('edit')}
 if(d.act==='custom'){const v=[0,1,2,3,4,5,6].map(k=>$('#n'+k).value);if(!v[0]||!v[1]||!v[6])return alert('Preencha nome, kcal e gramas.');const f={n:v[0],g:+v[6],v:v.slice(1,6).map(Number)};custom.push(f);save('cai_custom',custom);addCustom(f);draft.items.push({...f});go('edit')}
 if(d.act==='savemeal'){if(!draft.items.length)return alert('Adicione pelo menos um alimento.');draft.desc=$('#desc').value;draft.id||=Date.now();draft.items=draft.items.map(({n,g,v,src})=>({n,g,v,src}));meals=meals.filter(m=>m.id!==draft.id).concat(draft);save('cai_meals',meals);go('home')}
