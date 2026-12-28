@@ -1,0 +1,430 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1f6b45">
+<link rel="manifest" href="manifest.json"><title>Calorie AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef3ee;--card:#fff;--tx:#14241b;--mu:#5b6b61;--g:#1f6b45;--on:#fff;--p:#d9534f;--c:#e3a21a;--f:#6c63c7}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101a14;--card:#1a281f;--tx:#eaf3ec;--mu:#9db0a3;--g:#62c58e;--on:#08170e}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 'Bricolage Grotesque',system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 16px 100px}
+h1{font-size:28px;margin:0 0 16px}h2{font-size:18px;margin:22px 0 8px}small,.mu{color:var(--mu)}
+.card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:12px}
+button,.btn{font:inherit;font-weight:600;border:0;border-radius:14px;padding:13px 16px;background:var(--g);color:var(--on);cursor:pointer;text-align:center;display:block;width:100%;margin-top:8px}
+.sec{background:transparent;color:var(--g);border:1.5px solid var(--g)}
+input,select,textarea{font:inherit;width:100%;padding:11px;border-radius:12px;border:1px solid var(--mu);background:var(--card);color:var(--tx)}
+label{display:block;margin-top:10px;font-size:14px}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1;min-width:0}
+.plate{width:200px;height:200px;border-radius:50%;margin:auto;display:grid;place-items:center;transition:.4s}
+.plate div{width:162px;height:162px;border-radius:50%;background:var(--card);display:grid;place-content:center;text-align:center}
+.plate b{font-size:40px;line-height:1}
+.mac{display:flex;justify-content:space-between;margin-top:14px;font-size:14px}.mac b{display:block;font-size:19px}
+img.ph{width:100%;border-radius:16px;max-height:260px;object-fit:cover}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);padding:6px 8px env(safe-area-inset-bottom)}
+nav button{background:none;color:var(--mu);margin:0;padding:12px 0}nav button.on{color:var(--g)}
+.bar{display:flex;align-items:flex-end;gap:6px;height:90px}.bar>div{flex:1;text-align:center;font-size:11px}.bar i{display:block;background:var(--g);border-radius:6px}
+header{background:linear-gradient(145deg,#124a2e,#2f8f5b);color:#fff;margin:-20px -16px 0;padding:28px 20px 72px;border-radius:0 0 32px 32px}header h1{margin:0;font-size:32px}
+.hero{margin-top:-52px;position:relative;box-shadow:0 14px 32px #0a2a1833;padding:22px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tiles>*{margin:0;background:var(--card);color:var(--tx);border-radius:18px;padding:16px 4px;font-size:14px;font-weight:600;text-align:center;cursor:pointer}
+.tiles .main{grid-column:1/-1;background:var(--g);color:var(--on);font-size:18px;padding:20px}
+#q{padding:15px;border-radius:16px;border:2px solid var(--g)}
+.hit{background:var(--card);border-radius:14px;padding:10px 12px;margin-top:6px}.hit p{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+.hit button{width:auto;margin:0;padding:8px 11px;font-size:13px;border-radius:99px}
+button:active,.tiles>:active{transform:scale(.97)}
+body{background:radial-gradient(120% 50% at 50% 0,#2f8f5b22,transparent),var(--bg)}
+h1{font-weight:800;letter-spacing:-.02em}.card{border-radius:24px;box-shadow:0 6px 20px #0a2a1812}
+header{background:radial-gradient(circle at 90% 0,#7fd99a66,transparent 55%),linear-gradient(150deg,#0b3320,#238052)}
+.plate{width:220px;height:220px;filter:drop-shadow(0 10px 16px #0a2a1830)}.plate div{width:184px;height:184px}.plate b{font-size:48px;font-weight:800}
+.mac{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:11px;text-align:center}.mac span{background:var(--bg);border-radius:14px;padding:8px 2px}
+.tiles .main{background:linear-gradient(120deg,#1f6b45,#35a56a);color:#fff;box-shadow:0 10px 24px #1f6b4555}
+.meal{display:flex;gap:12px;align-items:center;padding:10px;cursor:pointer}.meal img,.meal i{width:60px;height:60px;border-radius:16px;object-fit:cover;display:grid;place-items:center;background:var(--bg);font-style:normal;font-size:26px}
+.meal span{flex:1;min-width:0}.meal b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.meal small,.meal em small{display:block}.meal em{font-style:normal;font-weight:800;font-size:20px;text-align:right}
+.tip{border:2px dashed var(--g);cursor:pointer}a{color:var(--g)}
+nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:456px;margin:auto;border-radius:22px;padding:4px;box-shadow:0 8px 30px #0003;backdrop-filter:blur(12px)}
+nav button.on{background:var(--g);color:var(--on)}
+.scan{position:relative;overflow:hidden;border-radius:16px}.scan:after{content:"";position:absolute;left:0;right:0;height:4px;background:#7fffb0;box-shadow:0 0 18px 6px #7fffb088;animation:scan 1.6s ease-in-out infinite alternate}
+@keyframes scan{from{top:0}to{top:calc(100% - 4px)}}@media(prefers-reduced-motion:reduce){.scan:after{animation:none;display:none}}
+mark{background:#e3a21a;color:#14241b;border-radius:8px;padding:2px 8px;font-size:12px}
+</style></head><body><main id="app"></main><nav id="nav"></nav>
+<script type="module">
+// nome|apelidos|porção g|kcal,prot,carb,gord,fibra por 100 g|rótulo CLIP  (valores APROXIMADOS)
+const DB=`Arroz branco|arroz|150|128,2.5,28,.2,1.6|white rice
+Arroz integral||150|124,2.6,26,1,2.7|brown rice
+Arroz à grega||150|150,3,26,4,1.5|rice with diced vegetables
+Arroz carreteiro||200|154,11,12,7,1.5|rice mixed with dried beef
+Risoto||200|170,5,23,6,.5|risotto
+Feijão carioca|feijao|100|76,4.8,14,.5,8.5|brown beans
+Feijão preto||100|77,4.5,14,.5,8.4|black beans
+Feijoada||250|117,8.7,12,6.5,5|feijoada black bean stew
+Feijão tropeiro||150|152,10,20,7,3.6|beans mixed with cassava flour
+Lentilha||100|93,6,16,.5,8|lentils
+Grão-de-bico||100|164,9,27,2.6,7.6|chickpeas
+Ervilha||60|74,5,13,.4,5|green peas
+Milho|milho verde|80|98,3.2,17,2.4,4.6|corn
+Frango grelhado|frango,peito de frango|120|159,32,0,2.5,0|grilled chicken breast
+Frango frito||120|260,28,8,13,0|fried chicken
+Frango assado|coxa,sobrecoxa|130|215,28,0,11,0|roast chicken leg
+Frango desfiado||100|163,31,0,3.5,0|shredded chicken
+Estrogonofe de frango|estrogonofe,strogonoff|180|157,14,3,10,.3|creamy chicken stroganoff
+Carne bovina|carne,bife|100|219,36,0,7,0|beef steak
+Carne moída||100|212,27,0,11,0|ground beef
+Picanha||120|289,26,0,20,0|sliced picanha barbecue
+Costela||120|373,29,0,28,0|beef ribs
+Carne de panela||130|193,27,1,9,0|beef pot roast
+Carne seca|charque|80|313,27,0,22,0|shredded dried beef
+Bife à milanesa|milanesa|130|284,20,12,17,.5|breaded cutlet
+Almôndega||100|220,16,9,13,1|meatballs
+Lombo suíno|porco,lombo|120|210,36,0,6,0|pork loin
+Bisteca suína|bisteca|120|280,29,0,17,0|pork chop
+Linguiça||80|296,23,0,23,0|sausage
+Salsicha||50|257,11,4,22,0|hot dog sausage
+Bacon||20|540,37,1,42,0|bacon strips
+Peixe grelhado|peixe,tilapia|120|128,26,0,2.7,0|grilled fish fillet
+Peixe frito||120|220,22,8,11,0|fried fish
+Salmão||120|208,22,0,13,0|salmon
+Atum em lata|atum|60|166,26,0,6,0|canned tuna
+Sardinha||60|285,16,0,24,0|sardines
+Camarão||100|99,24,0,.3,0|shrimp
+Sushi||180|145,6,28,1,1|sushi
+Ovo frito|ovo|50|240,16,1,19,0|fried egg
+Ovo cozido||50|146,13,.6,9.5,0|boiled egg
+Ovo mexido||90|167,11,1.6,13,0|scrambled eggs
+Omelete||120|154,11,1,12,0|omelette
+Alface|salada|40|14,1.3,2.4,.2,2|lettuce salad
+Tomate||80|15,1.1,3,.2,1.2|tomato slices
+Pepino||60|10,.9,2,0,1.1|cucumber
+Cebola||30|39,1.7,9,.1,2.2|onion rings
+Cenoura||60|34,1.3,7.7,.2,3.2|carrot
+Beterraba||60|49,1.9,11,.1,3.4|beetroot
+Brócolis||80|25,2,4,.5,3.4|broccoli
+Couve-flor||80|19,1.2,4,.3,2.1|cauliflower
+Couve refogada|couve|50|90,1.7,8.7,6.6,5.7|sauteed collard greens
+Repolho||60|17,.9,3.9,.1,1.9|cabbage
+Espinafre||60|23,3,4,.3,2.4|spinach
+Abobrinha||80|15,1.1,3,.2,1.6|zucchini
+Abóbora||100|48,1.4,11,.7,2.5|pumpkin
+Chuchu||80|19,.4,4.8,0,1|chayote
+Berinjela||80|19,.7,4.5,.1,2.5|eggplant
+Vagem||70|25,1.8,5,.2,2.4|green beans
+Quiabo||80|30,1.9,6,.3,4.6|okra
+Pimentão||40|21,1,5,.1,1.9|bell pepper
+Vinagrete||50|60,1,5,4,1.2|vinaigrette salsa
+Salada de maionese|maionese de batata|100|140,2,11,10,1.5|potato salad with mayonnaise
+Macarrão|massa,espaguete|180|158,5.8,31,.9,1.8|plain pasta
+Macarrão à bolonhesa|bolonhesa|250|150,7,19,5,1.8|spaghetti bolognese
+Lasanha||250|165,10,13,8,1|lasagna
+Nhoque||200|150,4,31,1,1.8|gnocchi
+Miojo|instantaneo|85|436,9,63,17,5.6|instant noodles
+Yakisoba||300|120,7,15,4,1.5|yakisoba
+Batata frita||100|267,5,36,13,8|french fries
+Batata cozida|batata|130|52,1.2,12,0,1.3|boiled potatoes
+Purê de batata|pure|130|105,2,16,4,1.5|mashed potatoes
+Batata-doce||130|77,.6,18,.1,2.2|sweet potato
+Mandioca|aipim,macaxeira|100|125,.6,30,.3,1.6|boiled cassava
+Mandioca frita||100|300,1.4,50,11,1.9|fried cassava
+Banana-da-terra||80|128,1.4,34,.2,1.5|fried plantain
+Farofa||40|406,2,80,9,7.8|farofa toasted flour
+Polenta||120|103,2,23,.3,2.4|polenta
+Cuscuz||130|113,2,25,.7,2.1|corn couscous
+Tapioca||100|240,0,59,0,.5|tapioca crepe
+Pão francês|pao|50|300,8,59,3,2.3|bread roll
+Pão de forma||50|253,9,50,3.7,2.5|sliced bread
+Pão integral||50|253,9,50,3.7,6.9|whole wheat bread
+Pão de queijo||60|363,5,34,25,.6|brazilian cheese bread
+Torrada||30|377,11,74,3,3.4|toast
+Bolacha água e sal||30|432,10,69,14,2.5|crackers
+Biscoito recheado|bolacha|40|472,6,70,20,2.5|sandwich cookies
+Bolo simples|bolo|80|350,6,55,12,1|cake slice
+Bolo de chocolate||80|410,6,55,19,2|chocolate cake
+Panqueca||100|220,7,26,10,1|pancakes
+Waffle||75|290,8,33,14,1|waffle
+Croissant||60|406,8,46,21,2.6|croissant
+Aveia||30|394,14,67,8.5,9|oats
+Granola||40|420,10,66,13,8|granola
+Cereal matinal||30|377,7,84,1,4|breakfast cereal
+Pizza||220|260,11,30,10,2|pizza
+Hambúrguer|x-burger|200|250,13,24,11,1.5|hamburger
+Cachorro-quente|hot dog|180|260,9,24,14,1.5|hot dog
+Misto quente|misto|110|290,15,28,13,1.5|grilled ham and cheese sandwich
+Sanduíche natural|sanduiche|160|180,11,22,5,2.5|sandwich
+Coxinha||100|283,10,34,12,5|coxinha croquette
+Pastel||100|388,6,43,20,1|fried pastel pastry
+Empada||80|358,7,47,15,2|small pot pie
+Esfiha||80|280,10,38,9,2|open esfiha
+Quibe||80|254,15,13,16,1.6|kibbeh
+Acarajé||150|289,8,19,20,9|acaraje
+Crepe||150|220,9,25,9,1|filled crepe
+Burrito||200|206,9,25,8,3|burrito
+Taco||100|226,9,20,12,3|tacos
+Queijo mussarela|queijo,mussarela|30|330,23,3,25,0|mozzarella cheese
+Queijo minas|queijo branco|40|264,17,3,20,0|white fresh cheese
+Requeijão||30|257,10,2,23,0|cream cheese spread
+Presunto||30|120,18,2,4,0|ham slices
+Manteiga||10|726,.4,0,82,0|butter
+Maionese||15|302,.6,8,31,0|mayonnaise
+Ketchup||15|110,1.3,27,.1,.3|ketchup
+Azeite||10|884,0,0,100,0|olive oil
+Banana||90|98,1.3,26,.1,2|banana
+Maçã||130|56,.3,15,0,1.3|apple
+Laranja||150|37,1,9,.1,.8|orange
+Mamão||150|40,.5,10,.1,1|papaya
+Manga||140|64,.4,17,.3,1.6|mango
+Melancia||200|33,.9,8,0,.1|watermelon
+Melão||150|29,.7,7.5,0,.3|melon
+Abacaxi||120|48,.9,12,.1,1|pineapple
+Uva||100|53,.7,14,.2,.9|grapes
+Morango||100|30,.9,6.8,.3,1.7|strawberries
+Pera||140|53,.6,14,.1,3|pear
+Abacate||100|96,1.2,6,8.4,6.3|avocado
+Kiwi||75|51,1.3,11,.6,2.7|kiwi
+Goiaba||150|54,1,13,.4,6.2|guava
+Maracujá||50|68,2,12,2,1.1|passion fruit
+Açaí com xarope|açaí,acai|300|110,.7,21,3.7,1.7|acai bowl
+Iogurte||170|61,3.5,4.7,3.3,0|yogurt
+Leite|leite integral|200|61,3.2,4.7,3.3,0|glass of milk
+Café sem açúcar|cafe|100|2,.2,.3,0,0|black coffee
+Pingado||200|40,2,3,2,0|coffee with milk
+Achocolatado||200|83,3,13,2,.5|chocolate milk
+Suco de laranja|suco|250|45,.7,10,.2,.2|orange juice
+Refrigerante||350|39,0,10,0,0|soda
+Cerveja||350|41,.5,3.3,0,0|beer
+Água||200|0,0,0,0,0|glass of water
+Vitamina de banana|vitamina|300|80,2.8,13,2,.7|banana smoothie
+Chocolate||30|540,7,60,30,2|chocolate bar
+Brigadeiro||20|400,5,62,15,2|brigadeiro
+Pudim||100|240,6,39,7,0|flan pudding
+Sorvete||100|208,3.5,24,11,.7|ice cream
+Doce de leite||30|306,5,59,6,0|dulce de leche
+Gelatina||120|62,1.5,14,0,0|jelly dessert
+Pipoca||30|448,10,70,16,14|popcorn
+Amendoim||30|589,26,20,49,8|peanuts
+Castanhas|castanha|20|630,15,20,57,6|mixed nuts
+Sopa de legumes|sopa|300|40,1.5,7,.7,1.5|vegetable soup
+Caldo de carne com legumes|caldo|300|55,4,5,2,1|meat broth soup
+Coca-Cola|coca|350|42,0,10.6,0,0|cola soda in a glass or can
+Coca-Cola Zero|coca zero|350|0,0,0,0,0|
+Pepsi||350|43,0,11,0,0|
+Guaraná Antarctica|guarana|350|40,0,10,0,0|guarana soda can
+Guaraná Zero||350|0,0,0,0,0|
+Fanta Laranja|fanta|350|38,0,9.5,0,0|orange soda
+Sprite||350|30,0,7.5,0,0|lemon lime soda
+Água com gás||500|0,0,0,0,0|sparkling water
+Água de coco||300|22,0,5.3,0,.1|coconut water
+Chá gelado|ice tea|340|30,0,7.5,0,0|iced tea
+Energético|red bull,monster|250|45,0,11,0,0|energy drink can
+Isotônico|gatorade|500|24,0,6,0,0|sports drink bottle
+Suco de uva integral||200|61,.3,15,0,.2|grape juice
+Suco de caixinha|nectar|200|46,.2,11,0,.2|juice box
+Limonada||300|36,.1,9,0,.1|lemonade
+Caldo de cana|garapa|300|65,0,17,0,0|sugarcane juice
+Vinho tinto|vinho|150|85,.1,2.6,0,0|red wine
+Cachaça|pinga|50|231,0,0,0,0|shot of cachaca
+Vodka||50|231,0,0,0,0|shot of vodka
+Caipirinha||300|120,.1,13,0,.1|caipirinha cocktail
+Leite desnatado||200|35,3.4,5,.2,0|skim milk
+Bebida de soja||200|42,2.6,4,1.8,.6|soy milk
+Iogurte de morango|danone|170|85,2.6,14,2,.2|strawberry yogurt drink
+Cereja||80|63,1,16,.2,2.1|cherries
+Ameixa||100|46,.7,11,.3,1.4|plums
+Pêssego||130|39,.9,10,.3,1.5|peach
+Tangerina|mexerica,bergamota|130|38,.8,9.6,.1,.9|tangerine
+Limão||50|32,.9,11,.1,1.2|lime
+Coco fresco|coco|40|406,3.7,10,42,5.4|fresh coconut pieces
+Figo||60|41,1,10,.2,1.8|figs
+Caqui||130|71,.4,19,.1,6.5|persimmon
+Acerola||100|33,.9,8,.2,1.5|acerola cherries
+Uva-passa|passas|30|299,3,79,.5,3.7|raisins
+Inhame||120|97,2,23,.2,1.7|boiled yam
+Rúcula||30|13,1.8,2.2,.1,1.7|arugula
+Agrião||30|17,2.7,2.3,.2,2.1|watercress
+Cogumelo|champignon|60|22,3,3,.3,1|mushrooms
+Palmito||60|23,1.8,4,.4,3.2|hearts of palm
+Azeitona||20|137,1,4,14,4|olives
+Feijão branco||100|139,10,25,.4,6|white beans
+Soja cozida|soja|100|151,14,11,7,5.6|cooked soybeans
+Quinoa||120|120,4.4,21,1.9,2.8|cooked quinoa
+Canjica||200|112,2.4,24,1.2,1.2|white hominy pudding
+Arroz doce||150|130,3,24,2.5,.2|rice pudding
+Mingau de aveia|mingau|250|85,3,12,2.5,1|oatmeal porridge
+Baião de dois||200|136,6,20,4,5|rice and cowpeas with cheese
+Galinhada||250|150,9,17,5,1|yellow rice with chicken
+Escondidinho||250|160,9,13,8,1.3|meat pie topped with mashed cassava
+Moqueca|peixada|250|110,10,3,6,.6|fish stew in coconut milk
+Vatapá||150|230,6,10,19,1.7|vatapa creamy shrimp paste
+Dobradinha|bucho|200|130,13,5,7,2|tripe stew
+Rabada||200|260,22,0,19,0|oxtail stew
+Fígado bovino|figado|100|225,30,4,9,0|fried liver with onions
+Coração de frango|coraçãozinho|80|207,22,0,12,0|grilled chicken hearts
+Asa de frango|asinha|100|260,26,0,17,0|chicken wings
+Nuggets||100|280,14,17,17,1.5|chicken nuggets
+Peru fatiado|peito de peru|40|106,18,3,2,0|sliced turkey breast
+Mortadela||40|269,12,6,22,0|mortadella slices
+Salame||30|398,26,1,31,0|salami slices
+Peito de porco|torresmo|50|545,30,0,47,0|crispy pork belly
+Queijo prato||30|360,23,2,29,0|yellow cheese slices
+Queijo parmesão|parmesao|15|453,36,2,33,0|grated parmesan
+Queijo coalho||60|320,21,3,25,0|grilled cheese skewer
+Ricota||50|140,13,4,8,0|ricotta cheese
+Creme de leite||30|221,2,4,23,0|cream
+Leite condensado||30|313,8,57,6,0|condensed milk
+Açúcar|acucar|10|387,0,100,0,0|sugar
+Mel||20|309,0,84,0,0|honey
+Geleia||20|250,.4,65,.1,1|fruit jam
+Creme de avelã|nutella|20|539,6,57,31,3|chocolate hazelnut spread
+Pasta de amendoim||20|590,25,20,50,6|peanut butter
+Margarina||10|596,0,0,67,0|margarine
+Molho de tomate||60|38,1.4,7,.9,1.5|tomato sauce
+Molho shoyu|shoyu|15|61,3,11,0,0|soy sauce
+Whey protein|whey|30|400,75,10,6,0|protein powder
+Barra de cereal||25|390,5,72,9,5|cereal bar
+Biscoito de polvilho|polvilho|30|440,1,80,12,1|cassava starch puff biscuits
+Bolo de cenoura||80|370,5,52,17,1.5|carrot cake with chocolate icing
+Sonho||90|350,6,45,16,1.5|cream filled doughnut
+Churros||80|380,5,48,19,1.5|churros
+Paçoca||20|487,16,52,26,7|pacoca peanut candy
+Beijinho||20|390,4,62,14,2|coconut candy ball
+Mousse de maracujá|mousse|100|240,4,25,14,.3|passion fruit mousse
+Picolé de fruta|picole|70|80,.5,20,0,.5|fruit popsicle
+Pão doce||60|310,8,55,6,2|sweet bread bun
+Bisnaguinha||40|300,8,52,6,2|small soft bread rolls
+Batata chips|salgadinho|40|540,6,52,34,4|potato chips
+Temaki||180|150,7,22,4,1|temaki hand roll
+Guioza|gyoza|120|200,8,24,8,1.5|gyoza dumplings
+Rolinho primavera||60|250,6,26,13,2|spring rolls
+Poke|poke bowl|350|140,8,18,4,2|poke bowl
+Homus||40|170,8,14,9,6|hummus
+Tabule||100|100,2.5,13,5,3|tabbouleh
+Shawarma|kebab|250|215,13,20,9,2|shawarma wrap
+Nachos||100|490,7,58,26,4|nachos
+Frango à parmegiana|parmegiana|200|230,18,10,13,1|chicken parmigiana with cheese
+Estrogonofe de carne||180|175,13,4,12,.3|beef stroganoff`.split('\n').map(l=>{const[n,a,g,v,en]=l.split('|');return{n,a:[n,...a.split(',').filter(Boolean)],g:+g,v:v.split(',').map(Number),en}});
+const TACO={"Arroz branco":[128.3,2.5,28.1,0.2,1.6],"Arroz integral":[123.5,2.6,25.8,1.0,2.7],"Arroz carreteiro":[153.8,10.8,11.6,7.1,1.5],"Feijão carioca":[76.4,4.8,13.6,0.5,8.5],"Feijão preto":[77.0,4.5,14.0,0.5,8.4],"Feijoada":[116.9,8.7,11.6,6.5,5.1],"Feijão tropeiro":[151.6,10.2,19.6,6.8,3.6],"Lentilha":[92.6,6.3,16.3,0.5,7.9],"Ervilha":[73.8,4.6,13.4,0.4,5.1],"Milho":[97.6,3.2,17.1,2.4,4.6],"Frango grelhado":[159.2,32.0,0.0,2.5,0],"Frango assado":[215.1,28.5,0.1,10.4,0],"Estrogonofe de frango":[156.8,17.6,2.6,8.0,0],"Carne bovina":[219.3,35.9,0.0,7.3,0],"Picanha":[288.8,26.4,0.0,19.5,0],"Costela":[373.0,28.8,0.0,27.7,0],"Carne seca":[312.8,26.9,0.0,21.9,0],"Lombo suíno":[210.2,35.7,0.0,6.4,0],"Bisteca suína":[280.1,28.9,0.0,17.4,0],"Linguiça":[296.5,23.2,0.0,21.9,0],"Salmão":[242.7,26.1,0.0,14.5,0],"Atum em lata":[165.9,26.2,0.0,6.0,0],"Sardinha":[285.0,15.9,0.0,24.0,0],"Camarão":[90.0,19.0,0.0,1.0,0],"Ovo frito":[240.2,15.6,1.2,18.6,0],"Ovo cozido":[145.7,13.3,0.6,9.5,0],"Alface":[10.7,1.3,1.7,0.2,1.8],"Tomate":[20.5,0.8,5.1,0,2.3],"Pepino":[9.5,0.9,2.0,0,1.1],"Cebola":[39.4,1.7,8.9,0.1,2.2],"Cenoura":[29.9,0.8,6.7,0.2,2.6],"Beterraba":[32.2,1.3,7.2,0.1,1.9],"Brócolis":[24.6,2.1,4.4,0.5,3.4],"Couve-flor":[19.1,1.2,3.9,0.3,2.1],"Couve refogada":[90.3,1.7,8.7,6.6,5.7],"Repolho":[17.1,0.9,3.9,0.1,1.9],"Abobrinha":[15.0,1.1,3.0,0.2,1.6],"Abóbora":[48.0,1.4,10.8,0.7,2.5],"Chuchu":[18.5,0.4,4.8,0,1.0],"Berinjela":[18.8,0.7,4.5,0.1,2.5],"Quiabo":[29.9,1.9,6.4,0.3,4.6],"Macarrão à bolonhesa":[119.5,4.9,22.5,0.9,0.8],"Miojo":[435.9,8.8,62.4,17.2,5.6],"Yakisoba":[112.8,7.5,18.3,2.6,1.1],"Batata frita":[267.2,5.0,35.6,13.1,8.1],"Batata cozida":[51.6,1.2,11.9,0,1.3],"Batata-doce":[76.8,0.6,18.4,0.1,2.2],"Mandioca":[125.4,0.6,30.1,0.3,1.6],"Mandioca frita":[300.1,1.4,50.3,11.2,1.9],"Banana-da-terra":[128.0,1.4,33.7,0.2,1.5],"Farofa":[405.7,2.1,80.3,9.1,7.8],"Cuscuz":[113.5,2.2,25.3,0.7,2.1],"Pão francês":[299.8,8.0,58.6,3.1,2.3],"Pão integral":[253.2,9.4,49.9,3.7,6.9],"Pão de queijo":[363.1,5.1,34.2,24.6,0.6],"Torrada":[377.4,10.5,74.6,3.3,3.4],"Bolacha água e sal":[431.7,10.1,68.7,14.4,2.5],"Biscoito recheado":[471.8,6.4,70.5,19.6,3.0],"Bolo de chocolate":[410.0,6.2,54.7,18.5,1.4],"Aveia":[393.8,13.9,66.6,8.5,9.1],"Pipoca":[448.3,9.9,70.3,15.9,14.3],"Coxinha":[283.0,9.6,34.5,11.8,5.0],"Pastel":[388.4,10.1,43.8,20.1,1.0],"Empada":[358.2,6.9,47.5,15.6,2.2],"Quibe":[253.8,14.9,12.3,15.8,0],"Acarajé":[289.2,8.3,19.1,19.9,9.4],"Queijo mussarela":[329.9,22.6,3.0,25.2,0],"Queijo minas":[264.3,17.4,3.2,20.2,0],"Presunto":[93.7,14.3,2.1,2.7,0],"Manteiga":[726.0,0.4,0.1,82.4,0],"Azeite":[884.0,0,0,100.0,0],"Maionese":[302.2,0.6,7.9,30.5,0],"Banana":[98.2,1.3,26.0,0.1,2.0],"Maçã":[55.5,0.3,15.2,0,1.3],"Laranja":[36.8,1.0,8.9,0.1,0.8],"Mamão":[40.2,0.5,10.4,0.1,1.0],"Manga":[50.7,0.9,12.8,0.2,2.1],"Melancia":[32.6,0.9,8.1,0,0.1],"Melão":[29.4,0.7,7.5,0,0.2],"Abacaxi":[48.3,0.9,12.3,0.1,1.0],"Morango":[30.1,0.9,6.8,0.3,1.7],"Pera":[53.3,0.6,14.0,0.1,3.0],"Abacate":[96.2,1.2,6.0,8.4,6.3],"Kiwi":[51.1,1.3,11.5,0.6,2.7],"Goiaba":[54.2,1.1,13.0,0.4,6.2],"Açaí com xarope":[110.3,0.7,21.5,3.7,1.7],"Iogurte":[51.5,4.1,1.9,3.0,0],"Refrigerante":[33.5,0.0,8.7,0.0,0],"Coca-Cola":[33.5,0.0,8.7,0.0,0],"Guaraná Antarctica":[38.7,0.0,10.0,0.0,0],"Fanta Laranja":[45.6,0.0,11.8,0.0,0],"Sprite":[39.7,0.0,10.3,0.0,0],"Cerveja":[40.7,0.6,3.3,0,0],"Suco de laranja":[32.7,0.7,7.6,0.1,0],"Chocolate":[539.6,7.2,59.6,30.3,2.2],"Amendoim":[605.8,22.5,18.7,54.0,7.8],"Doce de leite":[306.3,5.5,59.5,6.0,0],"Figo":[41.4,1.0,10.2,0.2,1.8],"Ameixa":[52.5,0.8,13.9,0,2.4],"Pêssego":[36.3,0.8,9.3,0,1.4],"Caqui":[71.4,0.4,19.3,0.1,6.5],"Acerola":[33.5,0.9,8.0,0.2,1.5],"Rúcula":[13.1,1.8,2.2,0.1,1.7],"Agrião":[16.6,2.7,2.3,0.2,2.1],"Coco fresco":[406.5,3.7,10.4,42.0,5.4],"Baião de dois":[135.7,6.2,20.4,3.2,5.1],"Dobradinha":[124.5,19.8,0.0,4.4,0],"Vatapá":[254.9,6.0,9.7,23.2,1.7],"Coração de frango":[207.3,22.4,0.6,12.1,0],"Fígado bovino":[225.0,29.9,4.2,9.0,0],"Mortadela":[268.8,12.0,5.8,21.6,0],"Salame":[397.8,25.8,2.9,30.6,0],"Queijo prato":[359.9,22.7,1.9,29.1,0],"Queijo parmesão":[453.0,35.6,1.7,33.5,0],"Ricota":[139.7,12.6,3.8,8.1,0],"Creme de leite":[221.5,1.5,4.5,22.5,0],"Leite condensado":[312.6,7.7,57.0,6.7,0],"Açúcar":[386.6,0.3,99.5,0,0],"Mel":[309.2,0.0,84.0,0.0,0],"Água de coco":[21.5,0.0,5.3,0.0,0.1],"Caldo de cana":[65.3,0,18.2,0,0.1],"Isotônico":[25.6,0.0,6.4,0.0,0],"Paçoca":[486.9,16.0,52.4,26.1,7.3],"Tabule":[57.5,2.0,10.6,1.2,2.1],"Estrogonofe de carne":[173.1,15.0,3.0,10.8,0]};
+DB.forEach(f=>{if(TACO[f.n]){f.v=TACO[f.n];f.src='TACO'}});
+const ML=new Set(['Coca-Cola', 'Coca-Cola Zero', 'Pepsi', 'Guaraná Antarctica', 'Guaraná Zero', 'Fanta Laranja', 'Sprite', 'Água com gás', 'Água de coco', 'Chá gelado', 'Energético', 'Isotônico', 'Suco de uva integral', 'Suco de caixinha', 'Limonada', 'Caldo de cana', 'Vinho tinto', 'Cachaça', 'Vodka', 'Caipirinha', 'Leite desnatado', 'Bebida de soja', 'Iogurte de morango', 'Refrigerante', 'Cerveja', 'Leite', 'Suco de laranja', 'Café sem açúcar', 'Pingado', 'Achocolatado', 'Água', 'Vitamina de banana']);
+const unit=f=>ML.has(f.n)?'ml':'g';
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const idb=await new Promise(ok=>{const q=indexedDB.open('cai',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)});
+const load=async(k,d)=>{const v=idb&&await new Promise(ok=>{const q=idb.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok()});if(v!==undefined&&v!==null)return v;try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>{const fail=()=>alert('Não foi possível salvar neste aparelho.');try{if(!idb)return localStorage.setItem(k,JSON.stringify(v));const t=idb.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.onabort=fail}catch{fail()}};
+let user=await load('cai_user',null),meals=await load('cai_meals',[]),custom=await load('cai_custom',[]),draft,clf;
+const addCustom=f=>DB.push({...f,a:[f.n]});custom.forEach(addCustom);
+navigator.storage?.persist?.();
+const sum=it=>it.reduce((t,i)=>t.map((x,k)=>x+i.v[k]*i.g/100),[0,0,0,0,0]);
+const r=Math.round;
+function plate(t){const kp=t[1]*4,kc=t[2]*4,kf=t[3]*9,s=kp+kc+kf||1,a=kp/s*100,b=a+kc/s*100;
+const bg=t[0]?`conic-gradient(var(--p) 0 ${a}%,var(--c) 0 ${b}%,var(--f) 0)`:'var(--bg)';
+return `<div class="plate" style="background:${bg}"><div><b>${r(t[0])}</b><small>kcal estimadas</small></div></div>
+<div class="mac">${['Proteínas','Carboidratos','Gorduras','Fibras'].map((n,i)=>`<span style="color:var(${['--p','--c','--f','--g'][i]})"><b>${r(t[i+1])} g</b>${n}</span>`).join('')}</div>`}
+const sameDay=(a,b)=>new Date(a).toDateString()===new Date(b).toDateString();
+const list=m=>m.map(x=>`<div class="card meal" data-open="${x.id}">${/^data:image\/jpeg;base64,[\w+\/=]+$/.test(x.img)?`<img src="${x.img}" alt="">`:'<i>🍽️</i>'}<span><b>${esc(x.items.map(i=>i.n).join(', '))}</b><small>${new Date(x.t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</small></span><em>${r(sum(x.items)[0])}<small>kcal</small></em></div>`).join('')||'<div class="card mu">Nenhuma refeição ainda. Fotografe seu prato para começar.</div>';
+
+const searchBox='<input id="q" type="search" autocomplete="off" placeholder="Digite: coca 1l, arroz, cereja…" aria-label="Buscar alimento"><div id="sug"></div>';
+function suggest(text){const t=norm(text).replace(/(\d),(\d)/g,'$1.$2'),m=t.match(/(\d+(?:\.\d+)?)\s*(ml|l|g)?\b/),q=t.replace(m?m[0]:'','').trim();
+if(!q){$('#sug').innerHTML='';return}const size=m?+m[1]*(m[2]==='l'?1000:1):0;
+const rank=f=>Math.min(...f.a.map(a=>{const n=norm(a);return n.startsWith(q)?0:n.includes(' '+q)?1:q.length>2&&n.includes(q)?2:9}));
+const hits=DB.map((f,k)=>[rank(f),f,k]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||a[1].n.length-b[1].n.length).slice(0,8);
+$('#sug').innerHTML=hits.map(([,f,k])=>{const u=unit(f),sizes=size?[size]:u==='ml'?[...new Set([f.g,350,600,1000])]:[f.g];
+return `<div class="hit"><span>${esc(f.n)}</span><p>${sizes.map(g=>`<button data-pick="${k}" data-size="${g}">${g>=1000?g/1000+' L':g+' '+u} · ${r(f.v[0]*g/100)} kcal</button>`).join('')}</p></div>`}).join('')||'<p class="mu">Não está na lista. Fotografe o rótulo ou cadastre.</p>'}
+function readLabel(t){
+let col=0,mult=1;const two=t.match(/(\d+)\s*(?:g|ml)\b[ |]+(\d+)\s*(?:g|ml)\b/),por=t.match(/porcao[^\d\n]*(\d+)\s*(?:g|ml)/);
+if(two&&two[1]==='100')col=0;else if(two&&two[2]==='100')col=1;else if(por&&!/\b100\s*(g|ml)/.test(t))mult=100/+por[1];else return null;
+const out=['valor energetico|energia','proteinas?','carboidratos?','gorduras totais','fibras?'].map(k=>{const line=t.split('\n').find(l=>new RegExp(k).test(l));if(!line)return'';
+const n=line.replace(/\([^)]*\)/g,' ').replace(/\d+(\.\d+)?\s*kj/g,' ').match(/\d+(\.\d+)?/g);return n&&n[col]!==undefined?Math.round(n[col]*mult*10)/10:''});
+return out[0]===''?null:out}
+async function label(file){go('edit');const st=$('#st2');st.textContent='Lendo o rótulo…';
+try{const{default:T}=await import('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.esm.min.js');
+const{data}=await T.recognize(file,'por');const t=norm(data.text).replace(/(\d),(\d)/g,'$1.$2');
+const res=readLabel(t);$('#box').open=true;
+['Produto do rótulo',...(res||['','','','','']),''].forEach((v,i)=>$('#n'+i).value=v);
+$('#st2').textContent=res?'Confira cada número com o rótulo (valores por 100 g ou ml), informe quanto consumiu e toque em Adicionar.':'Não deu para saber qual coluna é a de 100 g. Preencha os valores por 100 g abaixo.'}
+catch(e){console.error(e);$('#st2').textContent='Não consegui ler. Preencha os valores do rótulo abaixo.';$('#box').open=true}}
+const SLICE={Pizza:110,'Bolo simples':60,'Bolo de chocolate':60,'Pão de forma':25,'Pão integral':25,'Queijo mussarela':20,'Queijo prato':20,Presunto:15,Mortadela:15};
+const info=i=>{const s=sum([i]).map(r);return `${s[0]} kcal. P ${s[1]} g, C ${s[2]} g, G ${s[3]} g, fibra ${s[4]} g`};
+const setG=(k,g)=>{const i=draft.items[k];i.g=Math.max(0,g);$('#s'+k).textContent=info(i);$('#tot').innerHTML=plate(sum(draft.items))};
+const histList=q=>{const days={};[...meals].sort((a,b)=>b.t-a.t).filter(m=>norm(m.items.map(i=>i.n).join(' ')+' '+(m.desc||'')).includes(norm(q))).forEach(m=>(days[new Date(m.t).toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'})]||=[]).push(m));
+return Object.entries(days).map(([d,m])=>`<h2>${d} · ${r(sum(m.flatMap(x=>x.items))[0])} kcal</h2>${list(m)}`).join('')||'<p class="mu">Nenhum registro encontrado.</p>'};
+const V={
+home(){const today=meals.filter(m=>sameDay(m.t,Date.now()));
+const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return[d,sum(meals.filter(m=>sameDay(m.t,d)).flatMap(m=>m.items))[0]]});
+const max=Math.max(1,...days.map(d=>d[1]));
+app.innerHTML=`<header><h1>Olá, ${esc(user.nome||'você')}</h1><span>${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</span></header><div class="card hero">${plate(sum(today.flatMap(m=>m.items)))}</div>
+<div class="tiles"><label class="main">📷 Fotografar prato<input type="file" accept="image/*" capture="environment" hidden data-photo></label>
+<label>🖼️ Galeria<input type="file" accept="image/*" hidden data-photo></label><label>🏷️ Rótulo<input type="file" accept="image/*" hidden data-label></label><button data-go="text">⌨️ Digitar</button></div>
+<h2>Últimos 7 dias</h2><div class="card bar">${days.map(([d,k])=>`<div>${r(k)||''}<i style="height:${k/max*55}px"></i>${d.toLocaleDateString('pt-BR',{weekday:'narrow'})}</div>`).join('')}</div>
+<h2>Hoje</h2>${list(today)}`},
+hist(){app.innerHTML=`<h1>Histórico</h1><input id="hq" type="search" placeholder="Buscar alimento" aria-label="Buscar no histórico"><div id="hl">${histList('')}</div>`},
+text(){app.innerHTML=`<h1>O que você comeu?</h1>${searchBox}<h2>Ou descreva a refeição inteira</h2><textarea id="tx" rows="4" placeholder="150 g de arroz, feijão, 2 ovos, salada"></textarea><button data-act="parse">Calcular</button>`},
+edit(){const t=sum(draft.items);app.innerHTML=`<h1>Sua refeição</h1>${draft.img?`<img class="ph" src="${draft.img}" alt="Foto da refeição">`:''}
+<p class="mu">São estimativas. Confira alimentos e gramas: a foto não mostra peso, óleo, molhos nem ingredientes escondidos.</p>
+<div class="card" id="tot">${plate(t)}</div>${draft.items.map((i,k)=>{const s=sum([i]);const u=unit(i),sl=SLICE[i.n],p=DB.find(f=>f.n===i.n)?.g||100;return `<div class="card"><div class="row"><b>${esc(i.n)}${i.duv?' <mark>confirme</mark>':''}</b><button class="sec" style="flex:0 0 auto;width:auto;padding:4px 12px;margin:0" data-del="${k}">Remover</button></div>
+<div class="row"><input type="number" inputmode="numeric" min="0" value="${i.g}" data-g="${k}" aria-label="Gramas"><span>${u}</span></div><div class="hit"><p>${[['½ porção',p/2],['1 porção',p],['2 porções',p*2],u==='ml'?['1 copo',200]:['1 colher',25],...(sl?[['1 fatia',sl]]:[])].map(([n,g])=>`<button data-q="${k}" data-v="${g}">${n}</button>`).join('')}</p></div>
+<small id="s${k}">${info(i)}</small><small style="display:block">${i.src==='TACO'?'Fonte: TACO':'Valor aproximado ou informado por você'}</small></div>`}).join('')}
+${draft.more?.length?`<p>Também pode ser:</p><div class="hit"><p>${draft.more.map(k=>`<button data-pick="${k}" data-size="${DB[k].g}">+ ${esc(DB[k].n)}</button>`).join('')}</p></div>`:''}<div class="card"><label>Adicionar alimento${searchBox}</label>
+<label class="btn sec">Fotografar rótulo<input type="file" accept="image/*" hidden data-label></label><p id="st2" class="mu" role="status"></p><details id="box"><summary>Cadastrar outro (valores por 100 g, veja no rótulo ou na TBCA)</summary>${['Nome','kcal','Proteína','Carboidrato','Gordura','Fibra','Gramas consumidas'].map((n,k)=>`<label>${n}<input id="n${k}" ${k?'type="number"':''}></label>`).join('')}<button class="sec" data-act="custom">Adicionar</button></details></div>
+<label>Descrição<input id="desc" value="${esc(draft.desc||'')}"></label>
+<button data-act="savemeal">Salvar refeição</button>${draft.id?'<button class="sec" data-act="repeat">Repetir esta refeição agora</button><button class="sec" data-act="delmeal">Excluir registro</button>':''}`},
+perfil(){const u=user||{};let imc='';if(u.peso&&u.altura){const v=u.peso/(u.altura/100)**2;
+imc=`<div class="card"><b>IMC ${v.toFixed(1)}</b><p class="mu">${u.idade<20?'Até os 19 anos, o IMC é lido em curvas da OMS por idade e sexo, não pelas faixas de adulto. Um pediatra ou nutricionista pode fazer essa leitura.':`Faixa de referência para adultos: ${v<18.5?'abaixo de 18,5':v<25?'18,5 a 24,9':v<30?'25 a 29,9':'30 ou mais'}. Não é diagnóstico: não mede músculo nem saúde geral.`}</p></div>`}
+const f=(k,l,t='number')=>`<label>${l}<input id="${k}" type="${t}" value="${esc(u[k]||'')}"></label>`;
+const s=(k,l,o)=>`<label>${l}<select id="${k}">${o.map(x=>`<option ${u[k]===x?'selected':''}>${x}</option>`).join('')}</select></label>`;
+app.innerHTML=`<h1>${user?'Seu perfil':'Bem-vindo ao Calorie AI'}</h1>${f('nome','Nome','text')}${s('sexo','Sexo',['Feminino','Masculino','Prefiro não informar'])}${f('idade','Idade')}${f('altura','Altura (cm)')}${f('peso','Peso (kg)')}${s('objetivo','Objetivo',['Manter o peso','Ganhar peso','Perder peso'])}
+<p class="mu">O app não cria dietas nem metas de restrição. Seus dados ficam só neste aparelho.</p><button data-act="profile">Salvar</button>${user?'<button class="sec" data-act="export">Baixar cópia dos meus dados</button><label class="btn sec">Restaurar cópia<input type="file" accept=".json" hidden id="imp"></label>':''}${imc}`}};
+function go(v){if(!user)v='perfil';V[v]();$('#nav').innerHTML=user?[['home','Início'],['hist','Histórico'],['perfil','Perfil']].map(([k,n])=>`<button data-go="${k}" class="${k===v?'on':''}">${n}</button>`).join(''):'';scrollTo(0,0)}
+
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function parse(text){const items=[],miss=[];for(const part of norm(text).replace(/(\d),(\d)/g,'$1.$2').split(/[,;+\n]| e | com /).map(s=>s.trim()).filter(Boolean)){
+let best,len=0;for(const f of DB)for(const a of f.a){const n=norm(a);if(n.length>len&&new RegExp(`\\b${n}s?\\b`).test(part)){best=f;len=n.length}}
+if(!best){miss.push(part);continue}
+const m=part.match(/(\d+(?:\.\d+)?)\s*(g\b|gramas|ml|l\b|litros?)?/),q=m?+m[1]*(/^l/.test(m[2])?1000:1):0;
+items.push({...best,g:!q?best.g:m[2]?q:r(q*(/colher/.test(part)?25:best.g))})}return{items,miss}}
+
+localStorage.removeItem('cai_key');
+async function makeClf(labels){const T=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2');
+const id='Xenova/siglip-base-patch16-224',o={dtype:'q8',progress_callback:p=>{const st=$('#st');if(st&&p.status==='progress')st.textContent=`Baixando a IA: ${p.file.split('/').pop()} ${r(p.progress)}%`}};
+const[tok,proc,tm,vm]=await Promise.all([T.AutoTokenizer.from_pretrained(id),T.AutoProcessor.from_pretrained(id),T.SiglipTextModel.from_pretrained(id,o),T.SiglipVisionModel.from_pretrained(id,o)]);
+const unit1=a=>{const n=Math.hypot(...a);return a.map(x=>x/n)};
+const key='emb:'+labels.join();let emb=await load(key,null);
+if(!emb){emb=[];for(let i=0;i<labels.length;i+=16){const st=$('#st');if(st)st.textContent=`Preparando o reconhecimento (só na primeira vez): ${r(i/labels.length*100)}%`;
+const{pooler_output:p}=await tm(tok(labels.slice(i,i+16).map(l=>'a photo of '+l+'.'),{padding:'max_length',truncation:true}));emb.push(...p.tolist().map(unit1))}save(key,emb)}
+return async url=>{const{pooler_output:p}=await vm(await proc(await T.RawImage.read(url)));const v=unit1(p.tolist()[0]);
+const z=emb.map(e=>Math.exp(117*e.reduce((t,x,k)=>t+x*v[k],0))),sum=z.reduce((a,b)=>a+b);
+return z.map((x,k)=>({label:labels[k],score:x/sum})).sort((a,b)=>b.score-a.score)}}
+async function photo(file){const bmp=await createImageBitmap(file);
+const crop=(x,y,w,h,max)=>{const s=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=w*s;c.height=h*s;c.getContext('2d').drawImage(bmp,x,y,w,h,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8)};
+const W=bmp.width,H=bmp.height;draft={img:crop(0,0,W,H,360),items:[],t:Date.now()};
+app.innerHTML=`<h1>Analisando…</h1><div class="scan"><img class="ph" src="${draft.img}" alt=""></div><p id="st" role="status">Carregando a IA. Na primeira vez baixa cerca de 200 MB, use Wi-Fi.</p>`;
+try{const labels=[...DB.filter(f=>f.en).map(f=>f.en),'empty plate','table','cutlery'];
+if(!clf)clf=await makeClf(labels);
+const parts=[[0,0,W,H],...[[0,0],[.4,0],[0,.4],[.4,.4],[.2,.2]].map(([x,y])=>[x*W,y*H,.6*W,.6*H])];
+const found=new Map();for(let i=0;i<parts.length;i++){const st=$('#st');if(st)st.textContent=`Olhando a região ${i+1} de ${parts.length}…`;
+const out=await clf(crop(...parts[i],448));
+for(const o of out.slice(0,3)){const f=DB.find(f=>f.en===o.label);if(f&&o.score>.04)found.set(f,Math.max(o.score,found.get(f)||0))}}
+draft.items=[...found].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([f,c])=>({...f,duv:c<.25}));draft.more=[...found].sort((a,b)=>b[1]-a[1]).slice(5,11).map(([f])=>DB.indexOf(f));
+if(!draft.items.length)alert('Não reconheci os alimentos. Adicione manualmente.')}
+catch(e){console.error(e);alert('A IA não carregou. Verifique a internet ou adicione os alimentos manualmente.')}
+go('edit')}
+
+document.addEventListener('change',async e=>{const t=e.target;
+if(t.id==='imp'&&t.files[0]){try{const d=JSON.parse(await t.files[0].text());if(!d.user||!Array.isArray(d.meals))throw 0;user=d.user;meals=d.meals;custom=d.custom||[];save('cai_user',user);save('cai_meals',meals);save('cai_custom',custom);custom.forEach(addCustom);go('home')}catch{alert('Arquivo inválido.')}return}
+if(t.matches('[data-photo]')&&t.files[0])photo(t.files[0]);
+if(t.matches('[data-label]')&&t.files[0]){if(!draft||!$('#desc'))draft={items:[],t:Date.now()};label(t.files[0])}
+
+});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='q')suggest(t.value);if(t.id==='hq')$('#hl').innerHTML=histList(t.value);if(t.dataset.g!==undefined)setG(t.dataset.g,+t.value)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-q],[data-pick],[data-go],[data-act],[data-del],[data-open]');if(!b)return;const d=b.dataset;
+if(d.go){if(d.go==='text')draft=null;return go(d.go)}
+if(d.pick){if($('#desc'))draft.desc=$('#desc').value;else draft={items:[],t:Date.now()};draft.items.push({...DB[d.pick],g:+d.size});return go('edit')}
+if(d.q){document.querySelector(`[data-g="${d.q}"]`).value=+d.v;return setG(d.q,+d.v)}
+if(d.act==='repeat'){meals.push({...structuredClone(draft),id:Date.now(),t:Date.now()});save('cai_meals',meals);return go('home')}
+if(d.del){draft.items.splice(d.del,1);return go('edit')}
+if(d.open){draft=structuredClone(meals.find(m=>m.id==d.open));if(!/^data:image\/jpeg;base64,[\w+\/=]+$/.test(draft.img))delete draft.img;return go('edit')}
+if(d.act==='export'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({user,meals,custom})],{type:'application/json'}));a.download='calorie-ai-backup.json';a.click()}
+if(d.act==='parse'){const{items,miss}=parse($('#tx').value);draft={items,desc:$('#tx').value,t:Date.now()};if(miss.length)alert('Não encontrei: '+miss.join(', ')+'. Adicione manualmente.');go('edit')}
+if(d.act==='custom'){const v=[0,1,2,3,4,5,6].map(k=>$('#n'+k).value);if(!v[0]||!v[1]||!v[6])return alert('Preencha nome, kcal e gramas.');const f={n:v[0],g:+v[6],v:v.slice(1,6).map(Number)};custom.push(f);save('cai_custom',custom);addCustom(f);draft.items.push({...f});go('edit')}
+if(d.act==='savemeal'){if(!draft.items.length)return alert('Adicione pelo menos um alimento.');draft.desc=$('#desc').value;draft.id||=Date.now();draft.items=draft.items.map(({n,g,v,src})=>({n,g,v,src}));meals=meals.filter(m=>m.id!==draft.id).concat(draft);save('cai_meals',meals);go('home')}
+if(d.act==='delmeal'){if(b.dataset.ok){meals=meals.filter(m=>m.id!==draft.id);save('cai_meals',meals);go('hist')}else{b.dataset.ok=1;b.textContent='Toque de novo para excluir'}}
+if(d.act==='profile'){const u={};for(const k of ['nome','sexo','idade','altura','peso','objetivo'])u[k]=$('#'+k).value;if(!u.idade||!u.altura||!u.peso)return alert('Preencha idade, altura e peso.');user=u;save('cai_user',u);go('home')}});
+go('home');
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
