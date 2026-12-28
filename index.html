@@ -332,6 +332,12 @@ if(two&&two[1]==='100')col=0;else if(two&&two[2]==='100')col=1;else if(por&&!/\b
 const out=['valor energetico|energia','proteinas?','carboidratos?','gorduras totais','fibras?'].map(k=>{const line=t.split('\n').find(l=>new RegExp(k).test(l));if(!line)return'';
 const n=line.replace(/\([^)]*\)/g,' ').replace(/\d+(\.\d+)?\s*kj/g,' ').match(/\d+(\.\d+)?/g);return n&&n[col]!==undefined?Math.round(n[col]*mult*10)/10:''});
 return out[0]===''?null:out}
+const ocr=async file=>{const{default:T}=await import('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.esm.min.js');return norm((await T.recognize(file,'por')).data.text)};
+const COLA=['Coca-Cola','Coca-Cola Zero','Pepsi','Refrigerante'],GUA=['Guaraná Antarctica','Guaraná Zero','Refrigerante'];
+function brand(t){const zero=/\bzero\b|sem acucar/.test(t);
+for(const[re,n,fam]of[[/coca.?cola/,zero?'Coca-Cola Zero':'Coca-Cola',COLA],[/pepsi/,/black|zero/.test(t)?'Coca-Cola Zero':'Pepsi',COLA],[/guarana/,zero?'Guaraná Zero':'Guaraná Antarctica',GUA],[/fanta/,'Fanta Laranja',['Refrigerante']],[/sprite/,'Sprite',['Refrigerante']],[/red ?bull|monster/,'Energético',[]],[/gatorade|powerade/,'Isotônico',[]],[/nutella/,'Creme de avelã',[]],[/toddynho/,'Achocolatado',['Leite']],[/miojo|nissin/,'Miojo',['Macarrão']]])if(re.test(t))return{n,fam:[...fam,n]};
+return null}
+function useBrand(b){const f=DB.find(f=>f.n===b.n);draft.items=draft.items.filter(i=>!b.fam.includes(i.n)).concat({...f,duv:true})}
 async function label(file){go('edit');const st=$('#st2');st.textContent='Lendo o rótulo…';
 try{const{default:T}=await import('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.esm.min.js');
 const{data}=await T.recognize(file,'por');const t=norm(data.text).replace(/(\d),(\d)/g,'$1.$2');
@@ -357,11 +363,11 @@ hist(){app.innerHTML=`<h1>Histórico</h1><input id="hq" type="search" placeholde
 text(){app.innerHTML=`<h1>O que você comeu?</h1>${searchBox}<h2>Ou descreva a refeição inteira</h2><textarea id="tx" rows="4" placeholder="150 g de arroz, feijão, 2 ovos, salada"></textarea><button data-act="parse">Calcular</button>`},
 edit(){const t=sum(draft.items);app.innerHTML=`<h1>Sua refeição</h1>${draft.img?`<img class="ph" src="${draft.img}" alt="Foto da refeição">`:''}
 <p class="mu">São estimativas. Confira alimentos e gramas: a foto não mostra peso, óleo, molhos nem ingredientes escondidos.</p>
-<div class="card" id="tot">${plate(t)}</div>${draft.items.map((i,k)=>{const s=sum([i]);const u=unit(i),sl=SLICE[i.n],p=DB.find(f=>f.n===i.n)?.g||100;return `<div class="card"><div class="row"><b>${esc(i.n)}${i.duv?' <mark>confirme</mark>':''}</b><button class="sec" style="flex:0 0 auto;width:auto;padding:4px 12px;margin:0" data-del="${k}">Remover</button></div>
+${draft.note&&!draft.id?`<p><b>${esc(draft.note)}</b></p>`:''}<div class="card" id="tot">${plate(t)}</div>${draft.items.map((i,k)=>{const s=sum([i]);const u=unit(i),sl=SLICE[i.n],p=DB.find(f=>f.n===i.n)?.g||100;return `<div class="card"><div class="row"><b>${esc(i.n)}${i.duv?' <mark>confirme</mark>':''}</b><button class="sec" style="flex:0 0 auto;width:auto;padding:4px 12px;margin:0" data-del="${k}">Remover</button></div>
 <div class="row"><input type="number" inputmode="numeric" min="0" value="${i.g}" data-g="${k}" aria-label="Gramas"><span>${u}</span></div><div class="hit"><p>${[['½ porção',p/2],['1 porção',p],['2 porções',p*2],u==='ml'?['1 copo',200]:['1 colher',25],...(sl?[['1 fatia',sl]]:[])].map(([n,g])=>`<button data-q="${k}" data-v="${g}">${n}</button>`).join('')}</p></div>
 <small id="s${k}">${info(i)}</small><small style="display:block">${i.src==='TACO'?'Fonte: TACO':'Valor aproximado ou informado por você'}</small></div>`}).join('')}
 ${draft.more?.length?`<p>Também pode ser:</p><div class="hit"><p>${draft.more.map(k=>`<button data-pick="${k}" data-size="${DB[k].g}">+ ${esc(DB[k].n)}</button>`).join('')}</p></div>`:''}<div class="card"><label>Adicionar alimento${searchBox}</label>
-<label class="btn sec">Fotografar rótulo<input type="file" accept="image/*" hidden data-label></label><p id="st2" class="mu" role="status"></p><details id="box"><summary>Cadastrar outro (valores por 100 g, veja no rótulo ou na TBCA)</summary>${['Nome','kcal','Proteína','Carboidrato','Gordura','Fibra','Gramas consumidas'].map((n,k)=>`<label>${n}<input id="n${k}" ${k?'type="number"':''}></label>`).join('')}<button class="sec" data-act="custom">Adicionar</button></details></div>
+<label class="btn sec">Ler nome na embalagem<input type="file" accept="image/*" hidden data-brand></label><label class="btn sec">Fotografar rótulo<input type="file" accept="image/*" hidden data-label></label><p id="st2" class="mu" role="status"></p><details id="box"><summary>Cadastrar outro (valores por 100 g, veja no rótulo ou na TBCA)</summary>${['Nome','kcal','Proteína','Carboidrato','Gordura','Fibra','Gramas consumidas'].map((n,k)=>`<label>${n}<input id="n${k}" ${k?'type="number"':''}></label>`).join('')}<button class="sec" data-act="custom">Adicionar</button></details></div>
 <label>Descrição<input id="desc" value="${esc(draft.desc||'')}"></label>
 <button data-act="savemeal">Salvar refeição</button>${draft.id?'<button class="sec" data-act="repeat">Repetir esta refeição agora</button><button class="sec" data-act="delmeal">Excluir registro</button>':''}`},
 perfil(){const u=user||{};let imc='';if(u.peso&&u.altura){const v=u.peso/(u.altura/100)**2;
@@ -369,7 +375,7 @@ imc=`<div class="card"><b>IMC ${v.toFixed(1)}</b><p class="mu">${u.idade<20?'At�
 const f=(k,l,t='number')=>`<label>${l}<input id="${k}" type="${t}" value="${esc(u[k]||'')}"></label>`;
 const s=(k,l,o)=>`<label>${l}<select id="${k}">${o.map(x=>`<option ${u[k]===x?'selected':''}>${x}</option>`).join('')}</select></label>`;
 app.innerHTML=`<h1>${user?'Seu perfil':'Bem-vindo ao Calorie AI'}</h1>${f('nome','Nome','text')}${s('sexo','Sexo',['Feminino','Masculino','Prefiro não informar'])}${f('idade','Idade')}${f('altura','Altura (cm)')}${f('peso','Peso (kg)')}${s('objetivo','Objetivo',['Manter o peso','Ganhar peso','Perder peso'])}
-<p class="mu">O app não cria dietas nem metas de restrição. Seus dados ficam só neste aparelho.</p><button data-act="profile">Salvar</button>${user?'<button class="sec" data-act="export">Baixar cópia dos meus dados</button><label class="btn sec">Restaurar cópia<input type="file" accept=".json" hidden id="imp"></label>':''}${imc}`}};
+<p class="mu">O app não cria dietas nem metas de restrição. Seus dados ficam só neste aparelho.</p><button data-act="profile">Salvar</button>${user?'<button class="sec" data-act="export">Baixar cópia dos meus dados</button><button class="sec" data-act="report">Baixar relatório de teste</button><label class="btn sec">Restaurar cópia<input type="file" accept=".json" hidden id="imp"></label>':''}${imc}`}};
 function go(v){if(!user)v='perfil';V[v]();$('#nav').innerHTML=user?[['home','Início'],['hist','Histórico'],['perfil','Perfil']].map(([k,n])=>`<button data-go="${k}" class="${k===v?'on':''}">${n}</button>`).join(''):'';scrollTo(0,0)}
 
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -380,7 +386,8 @@ const m=part.match(/(\d+(?:\.\d+)?)\s*(g\b|gramas|ml|l\b|litros?)?/),q=m?+m[1]*(
 items.push({...best,g:!q?best.g:m[2]?q:r(q*(/colher/.test(part)?25:best.g))})}return{items,miss}}
 
 localStorage.removeItem('cai_key');
-async function makeClf(labels){const T=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2');
+const ALT={"Arroz branco":["a serving of plain white rice on a plate"],"Arroz integral":["a serving of whole grain rice"],"Feijão carioca":["brazilian pinto beans in brown sauce","cooked pinto beans"],"Feijão preto":["cooked black beans in broth"],"Frango grelhado":["cooked chicken breast slices","grilled chicken fillet with grill marks"],"Frango frito":["crispy fried chicken pieces"],"Frango assado":["roasted chicken thigh with golden skin"],"Frango desfiado":["shredded cooked chicken"],"Carne bovina":["sliced cooked beef","grilled sirloin steak"],"Carne moída":["sauteed minced beef"],"Carne de panela":["brazilian braised beef chunks in gravy"],"Linguiça":["grilled sausage links"],"Peixe grelhado":["cooked white fish fillet"],"Ovo frito":["sunny side up egg"],"Ovo cozido":["halved hard boiled eggs"],"Alface":["fresh lettuce leaves"],"Tomate":["fresh tomato salad"],"Macarrão":["cooked spaghetti without sauce","cooked penne pasta"],"Batata frita":["a portion of fried potato sticks"],"Batata cozida":["boiled potato chunks"],"Mandioca":["cooked yuca pieces"],"Farofa":["brazilian farofa side dish"],"Pão francês":["brazilian french bread roll"],"Pão de queijo":["brazilian cheese bread balls"],"Pizza":["a slice of pizza with cheese and toppings"],"Hambúrguer":["burger in a bun with filling"],"Coxinha":["brazilian teardrop shaped fried chicken snack"],"Pastel":["brazilian rectangular fried pastry"],"Bolo simples":["a slice of plain sponge cake"],"Banana":["a whole ripe banana"],"Maçã":["a whole apple"],"Laranja":["a whole orange fruit"],"Açaí com xarope":["purple acai in a bowl with toppings"],"Leite":["a glass of plain white milk"],"Café sem açúcar":["a mug of black coffee"],"Suco de laranja":["a glass of orange juice"],"Refrigerante":["a glass of soft drink with bubbles"],"Cerveja":["a glass of beer with foam"]};
+async function makeClf(pairs){const labels=pairs.map(p=>p[0]);const T=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2');
 const id='Xenova/siglip-base-patch16-224',o={dtype:'q8',progress_callback:p=>{const st=$('#st');if(st&&p.status==='progress')st.textContent=`Baixando a IA: ${p.file.split('/').pop()} ${r(p.progress)}%`}};
 const[tok,proc,tm,vm]=await Promise.all([T.AutoTokenizer.from_pretrained(id),T.AutoProcessor.from_pretrained(id),T.SiglipTextModel.from_pretrained(id,o),T.SiglipVisionModel.from_pretrained(id,o)]);
 const unit1=a=>{const n=Math.hypot(...a);return a.map(x=>x/n)};
@@ -388,26 +395,31 @@ const key='emb:'+labels.join();let emb=await load(key,null);
 if(!emb){emb=[];for(let i=0;i<labels.length;i+=16){const st=$('#st');if(st)st.textContent=`Preparando o reconhecimento (só na primeira vez): ${r(i/labels.length*100)}%`;
 const{pooler_output:p}=await tm(tok(labels.slice(i,i+16).map(l=>'a photo of '+l+'.'),{padding:'max_length',truncation:true}));emb.push(...p.tolist().map(unit1))}save(key,emb)}
 return async url=>{const{pooler_output:p}=await vm(await proc(await T.RawImage.read(url)));const v=unit1(p.tolist()[0]);
-const z=emb.map(e=>Math.exp(117*e.reduce((t,x,k)=>t+x*v[k],0))),sum=z.reduce((a,b)=>a+b);
-return z.map((x,k)=>({label:labels[k],score:x/sum})).sort((a,b)=>b.score-a.score)}}
+const best=new Map();emb.forEach((e,k)=>{const sim=e.reduce((t,x,n)=>t+x*v[n],0),id=pairs[k][1];if(!(best.get(id)>=sim))best.set(id,sim)});
+const z=[...best].map(([label,sim])=>[label,Math.exp(117*sim)]),tot=z.reduce((a,b)=>a+b[1],0);
+return z.map(([label,x])=>({label,score:x/tot})).sort((a,b)=>b.score-a.score)}}
 async function photo(file){const bmp=await createImageBitmap(file);
 const crop=(x,y,w,h,max)=>{const s=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=w*s;c.height=h*s;c.getContext('2d').drawImage(bmp,x,y,w,h,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8)};
 const W=bmp.width,H=bmp.height;draft={img:crop(0,0,W,H,360),items:[],t:Date.now()};
 app.innerHTML=`<h1>Analisando…</h1><div class="scan"><img class="ph" src="${draft.img}" alt=""></div><p id="st" role="status">Carregando a IA. Na primeira vez baixa cerca de 200 MB, use Wi-Fi.</p>`;
-try{const labels=[...DB.filter(f=>f.en).map(f=>f.en),'empty plate','table','cutlery'];
-if(!clf)clf=await makeClf(labels);
+try{const pairs=[...DB.filter(f=>f.en).flatMap(f=>[f.en,...(ALT[f.n]||[])].map(t=>[t,f.en])),...['empty plate','table','cutlery'].map(x=>[x,x])];
+if(!clf)clf=await makeClf(pairs);
 const parts=[[0,0,W,H],...[[0,0],[.4,0],[0,.4],[.4,.4],[.2,.2]].map(([x,y])=>[x*W,y*H,.6*W,.6*H])];
-const found=new Map();for(let i=0;i<parts.length;i++){const st=$('#st');if(st)st.textContent=`Olhando a região ${i+1} de ${parts.length}…`;
+const t0=Date.now(),found=new Map();for(let i=0;i<parts.length;i++){const st=$('#st');if(st)st.textContent=`Olhando a região ${i+1} de ${parts.length}…`;
 const out=await clf(crop(...parts[i],448));
 for(const o of out.slice(0,3)){const f=DB.find(f=>f.en===o.label);if(f&&o.score>.04)found.set(f,Math.max(o.score,found.get(f)||0))}}
 draft.items=[...found].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([f,c])=>({...f,duv:c<.25}));draft.more=[...found].sort((a,b)=>b[1]-a[1]).slice(5,11).map(([f])=>DB.indexOf(f));
-if(!draft.items.length)alert('Não reconheci os alimentos. Adicione manualmente.')}
+if(draft.items.some(i=>ML.has(i.n))){const st=$('#st');if(st)st.textContent='Procurando o nome na embalagem…';try{const b=brand(await ocr(file));if(b)useBrand(b)}catch(e){console.error(e)}}
+draft.ai=draft.items.map(i=>i.n+(i.duv?' (confirme)':''));draft.sec=r((Date.now()-t0)/1000);
+draft.note=!draft.items.length?'Não identificado. Use a busca para dizer o que é.':draft.items.some(i=>i.duv)?'Alguns itens são só prováveis: confira os marcados com confirme.':'Reconhecido. Confira antes de salvar.'}
 catch(e){console.error(e);alert('A IA não carregou. Verifique a internet ou adicione os alimentos manualmente.')}
 go('edit')}
 
 document.addEventListener('change',async e=>{const t=e.target;
 if(t.id==='imp'&&t.files[0]){try{const d=JSON.parse(await t.files[0].text());if(!d.user||!Array.isArray(d.meals))throw 0;user=d.user;meals=d.meals;custom=d.custom||[];save('cai_user',user);save('cai_meals',meals);save('cai_custom',custom);custom.forEach(addCustom);go('home')}catch{alert('Arquivo inválido.')}return}
 if(t.matches('[data-photo]')&&t.files[0])photo(t.files[0]);
+if(t.matches('[data-brand]')&&t.files[0]){draft.desc=$('#desc').value;$('#st2').textContent='Lendo a embalagem…';let b=null;try{b=brand(await ocr(t.files[0]))}catch(e){console.error(e)}
+if(!b){$('#st2').textContent='Não reconheci a marca. Use a busca.';return}useBrand(b);return go('edit')}
 if(t.matches('[data-label]')&&t.files[0]){if(!draft||!$('#desc'))draft={items:[],t:Date.now()};label(t.files[0])}
 
 });
@@ -420,6 +432,8 @@ if(d.act==='repeat'){meals.push({...structuredClone(draft),id:Date.now(),t:Date.
 if(d.del){draft.items.splice(d.del,1);return go('edit')}
 if(d.open){draft=structuredClone(meals.find(m=>m.id==d.open));if(!/^data:image\/jpeg;base64,[\w+\/=]+$/.test(draft.img))delete draft.img;return go('edit')}
 if(d.act==='export'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({user,meals,custom})],{type:'application/json'}));a.download='calorie-ai-backup.json';a.click()}
+if(d.act==='report'){const txt=meals.filter(m=>m.ai).map((m,k)=>`Foto ${k+1} (${m.sec}s)\nApp disse: ${m.ai.join(', ')||'nada'}\nCorreto (salvo): ${m.items.map(i=>i.n).join(', ')}`).join('\n\n');
+if(!txt)return alert('Salve pelo menos uma refeição feita por foto.');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download='teste-calorie-ai.txt';a.click()}
 if(d.act==='parse'){const{items,miss}=parse($('#tx').value);draft={items,desc:$('#tx').value,t:Date.now()};if(miss.length)alert('Não encontrei: '+miss.join(', ')+'. Adicione manualmente.');go('edit')}
 if(d.act==='custom'){const v=[0,1,2,3,4,5,6].map(k=>$('#n'+k).value);if(!v[0]||!v[1]||!v[6])return alert('Preencha nome, kcal e gramas.');const f={n:v[0],g:+v[6],v:v.slice(1,6).map(Number)};custom.push(f);save('cai_custom',custom);addCustom(f);draft.items.push({...f});go('edit')}
 if(d.act==='savemeal'){if(!draft.items.length)return alert('Adicione pelo menos um alimento.');draft.desc=$('#desc').value;draft.id||=Date.now();draft.items=draft.items.map(({n,g,v,src})=>({n,g,v,src}));meals=meals.filter(m=>m.id!==draft.id).concat(draft);save('cai_meals',meals);go('home')}
